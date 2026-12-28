@@ -12,6 +12,31 @@ permissions:
 
 jobs:
   build:
+  
+      - name: Prepare Android SDK
+        run: |
+          SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK_ROOT/cmdline-tools/latest"
+
+          curl -fsSL \
+            https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip \
+            -o /tmp/android-tools.zip
+
+          mkdir -p /tmp/android-tools
+          unzip -q /tmp/android-tools.zip -d /tmp/android-tools
+
+          cp -r /tmp/android-tools/cmdline-tools/. \
+            "$SDK_ROOT/cmdline-tools/latest/"
+
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            --sdk_root="$SDK_ROOT" --licenses
+
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            --sdk_root="$SDK_ROOT" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
     name: Build FRONTLINE ZERO
     runs-on: ubuntu-22.04
 
